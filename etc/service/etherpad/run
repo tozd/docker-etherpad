@@ -8,7 +8,9 @@ fi
 
 # Etherpad writes runtime state (e.g., the list of installed plugins) into var/ and fails to start
 # if it cannot. Everything else stays owned by root, so Etherpad cannot install plugins or other code.
-chown -Rh etherpad:etherpad /etherpad/var
+# Only files with other owners are changed, so files are not rewritten on every start. This also covers files written under
+# IDs of an earlier image version, because the etherpad user and group are given their IDs when the image is built.
+find /etherpad/var \( ! -user etherpad -o ! -group etherpad \) -exec chown -h etherpad:etherpad {} +
 
 export HOME=/home/etherpad
 
